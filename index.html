@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>open it, batman 🤍</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Nunito:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --black: #0a0a0a;
+        --dark: #141414;
+        --mid: #2a2a2a;
+        --soft: #3d3d3d;
+        --muted: #6b6b6b;
+        --light-muted: #9a9a9a;
+        --light: #d4d4d4;
+        --lighter: #e8e8e8;
+        --white: #f5f5f5;
+        --accent: #c8b99a;
+        --accent-soft: rgba(200, 185, 154, 0.15);
+      }
+
+      html,
+      body {
+        width: 100%;
+        min-height: 100vh;
+        font-family: "Nunito", sans-serif;
+        overflow-x: hidden;
+        background: var(--black);
+      }
+
+      /* ─── BG always behind everything ─── */
+      .bg-img {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: url("bckground.png") center/cover no-repeat;
+        /* brightness dinaikkan dari 0.25 → 0.45, saturate dari 0 → 0.15 */
+        filter: brightness(0.45) saturate(0.15) contrast(1.05);
+      }
+      .bg-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        /* opacity dikurangi dari 0.55 → 0.35 */
+        background: rgba(10, 10, 10, 0.35);
+      }
+      /* film grain texture */
+      .bg-grain {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        opacity: 0.04;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        background-size: 200px 200px;
+        pointer-events: none;
+      }
+
+      .page {
+        display: none;
+        position: fixed;
+        inset: 0;
+        overflow-y: auto;
+        z-index: 1;
+      }
+      .page.active {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+      }
+
+      /* ─── CARD ─── */
+      .card {
+        position: relative;
+        z-index: 1;
+        background: rgba(20, 20, 20, 0.72);
+        border-radius: 2px;
+        border: 1px solid rgba(200, 185, 154, 0.18);
+        box-shadow:
+          0 0 60px rgba(0, 0, 0, 0.6),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+        padding: 2.2rem 2rem 2.6rem;
+        width: min(420px, 92vw);
+        margin: 2rem auto;
+        backdrop-filter: blur(10px);
+        text-align: center;
+      }
+
+      /* ════════════════════════
+         PAGE -1 — INTRO / OPEN
+      ════════════════════════ */
+      #page-intro {
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .intro-photo-wrap {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(200, 185, 154, 0.4);
+        overflow: hidden;
+        margin: 0 auto 1.4rem;
+        box-shadow: 0 0 30px rgba(200, 185, 154, 0.12);
+      }
+      .intro-photo-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(1);
+      }
+      .intro-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(1.3rem, 5vw, 1.9rem);
+        font-weight: 300;
+        color: var(--white);
+        letter-spacing: 0.06em;
+        margin-bottom: 0.4rem;
+        font-style: italic;
+      }
+      .intro-sub {
+        font-size: 0.8rem;
+        color: var(--muted);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+      }
+      .btn-open {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid rgba(200, 185, 154, 0.45);
+        font-family: "Nunito", sans-serif;
+        font-weight: 500;
+        font-size: 0.85rem;
+        padding: 0.65rem 2.2rem;
+        border-radius: 1px;
+        cursor: pointer;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        transition:
+          background 0.2s,
+          color 0.2s,
+          box-shadow 0.2s;
+      }
+      .btn-open:hover {
+        background: rgba(200, 185, 154, 0.1);
+        box-shadow: 0 0 20px rgba(200, 185, 154, 0.15);
+      }
+      .btn-open:active {
+        transform: scale(0.97);
+      }
+
+      /* ═══════════════════
+         PAGE 0 — PIN
+      ═══════════════════ */
+      #page-pin {
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .pin-header {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(1.1rem, 4vw, 1.5rem);
+        font-weight: 300;
+        font-style: italic;
+        color: var(--white);
+        line-height: 1.5;
+        margin-bottom: 0.3rem;
+      }
+      .pin-sub {
+        font-size: 0.78rem;
+        color: var(--muted);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 1.8rem;
+      }
+      .pin-dots {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 1.8rem;
+      }
+      .pin-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid var(--soft);
+        background: transparent;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+      }
+      .pin-dot.filled {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .pin-dot.error {
+        background: #9b3c3c;
+        border-color: #9b3c3c;
+      }
+
+      .numpad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        max-width: 240px;
+        margin: 0 auto;
+      }
+      .num-btn {
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 1px solid var(--soft);
+        background: rgba(255, 255, 255, 0.04);
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.3rem;
+        font-weight: 400;
+        color: var(--lighter);
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          transform 0.1s,
+          border-color 0.15s;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .num-btn:hover {
+        background: rgba(200, 185, 154, 0.08);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .num-btn:active {
+        transform: scale(0.92);
+      }
+      .num-zero {
+        grid-column: 2;
+      }
+      .num-del {
+        grid-column: 3;
+        font-size: 0.9rem;
+        background: rgba(155, 60, 60, 0.08);
+        border-color: rgba(155, 80, 80, 0.3);
+        color: #b06060;
+        font-family: "Nunito", sans-serif;
+      }
+      .num-del:hover {
+        background: rgba(155, 60, 60, 0.18);
+      }
+
+      .pin-error-msg {
+        margin-top: 1rem;
+        color: #b06060;
+        font-size: 0.8rem;
+        letter-spacing: 0.1em;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .pin-error-msg.show {
+        opacity: 1;
+      }
+
+      /* ══════════════════════
+         PAGE 1 — WELCOME
+      ══════════════════════ */
+      #page-welcome {
+        padding: 2rem 1rem;
+      }
+      .photo-frame {
+        width: 90px;
+        height: 90px;
+        border-radius: 2px;
+        border: 1px solid rgba(200, 185, 154, 0.3);
+        overflow: hidden;
+        margin: 0 auto 1.4rem;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      }
+      .photo-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(1);
+      }
+      .welcome-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(1.2rem, 4.5vw, 1.7rem);
+        font-weight: 300;
+        font-style: italic;
+        color: var(--white);
+        line-height: 1.4;
+        margin-bottom: 0.5rem;
+      }
+      .welcome-name {
+        font-size: 0.75rem;
+        color: var(--accent);
+        font-weight: 500;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        margin-bottom: 0.8rem;
+      }
+      .welcome-emote {
+        font-size: 1.1rem;
+        color: var(--muted);
+        margin-bottom: 1.8rem;
+      }
+      .btn-next {
+        display: inline-block;
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid rgba(200, 185, 154, 0.4);
+        font-family: "Nunito", sans-serif;
+        font-weight: 500;
+        font-size: 0.8rem;
+        padding: 0.65rem 2.2rem;
+        border-radius: 1px;
+        cursor: pointer;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        transition:
+          background 0.2s,
+          box-shadow 0.2s;
+      }
+      .btn-next:hover {
+        background: rgba(200, 185, 154, 0.1);
+        box-shadow: 0 0 20px rgba(200, 185, 154, 0.15);
+      }
+      .btn-next:active {
+        transform: scale(0.97);
+      }
+
+      /* ══════════════════════════
+         PAGE 2 — ENVELOPE
+      ══════════════════════════ */
+      #page-envelope {
+        padding: 2rem 1rem;
+      }
+      .envelope-img {
+        width: min(220px, 75vw);
+        margin: 0 auto 1.6rem;
+        display: block;
+        filter: grayscale(1) brightness(0.85);
+        border-radius: 2px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        animation: float 3s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-7px);
+        }
+      }
+      .env-question {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.15rem;
+        font-weight: 300;
+        font-style: italic;
+        color: var(--lighter);
+        margin-bottom: 1.6rem;
+        line-height: 1.6;
+      }
+      .btn-row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn-yes {
+        background: rgba(200, 185, 154, 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(200, 185, 154, 0.45);
+        padding: 0.6rem 1.8rem;
+        border-radius: 1px;
+        font-family: "Nunito", sans-serif;
+        font-weight: 500;
+        font-size: 0.82rem;
+        cursor: pointer;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        transition: background 0.2s;
+      }
+      .btn-yes:hover {
+        background: rgba(200, 185, 154, 0.22);
+      }
+      .btn-no {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--soft);
+        padding: 0.6rem 1.8rem;
+        border-radius: 1px;
+        font-family: "Nunito", sans-serif;
+        font-weight: 400;
+        font-size: 0.82rem;
+        cursor: pointer;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+      }
+      .btn-no:hover {
+        border-color: #9b3c3c;
+        color: #b06060;
+      }
+
+      /* no popup */
+      .no-popup {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(4px);
+      }
+      .no-popup.show {
+        display: flex;
+      }
+      .no-popup-inner {
+        background: var(--dark);
+        border: 1px solid rgba(200, 185, 154, 0.2);
+        border-radius: 2px;
+        padding: 2rem 2.5rem;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        max-width: 300px;
+        width: 90vw;
+        animation: popIn 0.3s ease;
+      }
+      @keyframes popIn {
+        from {
+          transform: scale(0.85);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .no-popup-inner .emoji-big {
+        font-size: 2.5rem;
+        margin-bottom: 0.6rem;
+      }
+      .no-popup-inner p {
+        color: var(--light-muted);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 1.4rem;
+      }
+      .btn-again {
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid rgba(200, 185, 154, 0.4);
+        padding: 0.5rem 1.6rem;
+        border-radius: 1px;
+        font-family: "Nunito", sans-serif;
+        font-weight: 500;
+        font-size: 0.8rem;
+        cursor: pointer;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      /* ════════════════════
+         PAGE 3 — LETTER
+      ════════════════════ */
+      #page-letter {
+        padding: 1.5rem 1rem 2rem;
+      }
+      .letter-card {
+        position: relative;
+        z-index: 1;
+        background: rgba(20, 20, 20, 0.72);
+        border-radius: 2px;
+        border: 1px solid rgba(200, 185, 154, 0.18);
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+        padding: 2.2rem 2rem 2.6rem;
+        width: min(480px, 94vw);
+        margin: 1.5rem auto;
+        backdrop-filter: blur(10px);
+      }
+      .letter-top {
+        font-size: 0.75rem;
+        color: var(--muted);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+      }
+      .letter-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(1.3rem, 4.5vw, 1.8rem);
+        font-weight: 300;
+        font-style: italic;
+        color: var(--white);
+        margin-bottom: 0.2rem;
+      }
+      .letter-subtitle {
+        font-size: 0.85rem;
+        color: var(--accent);
+        margin-bottom: 1.4rem;
+        letter-spacing: 0.08em;
+      }
+      .letter-divider {
+        border: none;
+        border-top: 1px solid rgba(200, 185, 154, 0.15);
+        margin-bottom: 1.4rem;
+      }
+      .letter-body {
+        font-size: 0.9rem;
+        color: var(--light);
+        line-height: 1.85;
+        text-align: left;
+      }
+      .letter-body p {
+        margin-bottom: 1rem;
+      }
+      .letter-body p:last-child {
+        margin-bottom: 0;
+      }
+      .letter-body .highlight {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .restart-btn {
+        display: inline-block;
+        margin-top: 1.8rem;
+        background: transparent;
+        border: 1px solid var(--soft);
+        color: var(--muted);
+        font-family: "Nunito", sans-serif;
+        font-weight: 400;
+        font-size: 0.78rem;
+        padding: 0.55rem 1.6rem;
+        border-radius: 1px;
+        cursor: pointer;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        transition: all 0.2s;
+      }
+      .restart-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ════════════════════════
+         PAGE 4 — SLIDESHOW
+      ════════════════════════ */
+      #page-slides {
+        padding: 1.5rem 1rem 3rem;
+      }
+
+      .slides-card {
+        position: relative;
+        z-index: 1;
+        background: rgba(20, 20, 20, 0.72);
+        border-radius: 2px;
+        border: 1px solid rgba(200, 185, 154, 0.18);
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+        padding: 2rem 1.8rem 2.4rem;
+        width: min(520px, 94vw);
+        margin: 1.5rem auto;
+        backdrop-filter: blur(10px);
+        text-align: center;
+      }
+      .slides-label {
+        font-size: 0.7rem;
+        color: var(--muted);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        margin-bottom: 0.4rem;
+      }
+      .slides-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(1.2rem, 4vw, 1.6rem);
+        font-weight: 300;
+        font-style: italic;
+        color: var(--white);
+        margin-bottom: 1.6rem;
+      }
+
+      /* photo display */
+      .slide-photo-wrap {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 1px;
+        background: #0f0f0f;
+        min-height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.2rem;
+      }
+      .slide-img {
+        display: none;
+        width: 100%;
+        height: auto;
+        max-height: 60vh;
+        object-fit: contain;
+        filter: grayscale(1) contrast(1.05);
+        animation: slideIn 0.45s ease forwards;
+      }
+      .slide-img.active {
+        display: block;
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* counter */
+      .slide-counter {
+        font-size: 0.75rem;
+        color: var(--muted);
+        letter-spacing: 0.18em;
+        margin-bottom: 1rem;
+      }
+      .slide-counter span {
+        color: var(--accent);
+      }
+
+      /* dots */
+      .slide-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 1.4rem;
+      }
+      .slide-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--soft);
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.2s;
+      }
+      .slide-dot.active {
+        background: var(--accent);
+        transform: scale(1.3);
+      }
+
+      /* nav buttons */
+      .slide-nav {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+      }
+      .slide-btn {
+        background: transparent;
+        border: 1px solid var(--soft);
+        color: var(--light-muted);
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+      }
+      .slide-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .slide-btn:disabled {
+        opacity: 0.25;
+        cursor: default;
+      }
+
+      .btn-end {
+        display: inline-block;
+        margin-top: 1.6rem;
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--soft);
+        font-family: "Nunito", sans-serif;
+        font-weight: 400;
+        font-size: 0.78rem;
+        padding: 0.55rem 1.6rem;
+        border-radius: 1px;
+        cursor: pointer;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        transition: all 0.2s;
+      }
+      .btn-end:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ── decorative lines ── */
+      .deco-line {
+        position: fixed;
+        background: rgba(200, 185, 154, 0.06);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .deco-line-v {
+        width: 1px;
+        height: 100vh;
+        top: 0;
+      }
+      .deco-line-h {
+        height: 1px;
+        width: 100vw;
+        left: 0;
+      }
+      .dl1 {
+        left: 12%;
+      }
+      .dl2 {
+        right: 12%;
+      }
+      .dl3 {
+        top: 15%;
+      }
+      .dl4 {
+        bottom: 15%;
+      }
+
+      /* fade-up entry */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .page.active .card,
+      .page.active .letter-card,
+      .page.active .slides-card {
+        animation: fadeUp 0.5s ease forwards;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-img"></div>
+    <div class="bg-overlay"></div>
+    <div class="bg-grain"></div>
+    <div class="deco-line deco-line-v dl1"></div>
+    <div class="deco-line deco-line-v dl2"></div>
+    <div class="deco-line deco-line-h dl3"></div>
+    <div class="deco-line deco-line-h dl4"></div>
+
+    <!-- audio -->
+    <audio id="bgMusic" src="musik.mp4" loop preload="auto"></audio>
+
+    <!-- ═══════════════════════
+         PAGE -1 — INTRO / OPEN
+    ═══════════════════════ -->
+    <div id="page-intro" class="page active">
+      <div class="card">
+        <div class="intro-photo-wrap">
+          <img
+            src="fotokcl.jpg"
+            alt="foto"
+            onerror="
+              this.src = 'https://via.placeholder.com/100x100/1a1a1a/888?text=♡'
+            "
+          />
+        </div>
+        <p class="intro-title">for you,<br />my love of my life</p>
+        <p class="intro-sub"></p>
+        <button class="btn-open" onclick="startJourney()">▶ &nbsp; Open</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════
+         PAGE 0 — PIN
+    ═══════════════════ -->
+    <div id="page-pin" class="page">
+      <div class="card">
+        <p class="pin-header">Try to guess the password bb</p>
+        <p class="pin-sub">hint: ulang tahun kamu!</p>
+
+        <div class="pin-dots" id="pinDots">
+          <div class="pin-dot" id="d0"></div>
+          <div class="pin-dot" id="d1"></div>
+          <div class="pin-dot" id="d2"></div>
+          <div class="pin-dot" id="d3"></div>
+          <div class="pin-dot" id="d4"></div>
+          <div class="pin-dot" id="d5"></div>
+        </div>
+
+        <div class="numpad">
+          <button class="num-btn" onclick="pressNum('1')">1</button>
+          <button class="num-btn" onclick="pressNum('2')">2</button>
+          <button class="num-btn" onclick="pressNum('3')">3</button>
+          <button class="num-btn" onclick="pressNum('4')">4</button>
+          <button class="num-btn" onclick="pressNum('5')">5</button>
+          <button class="num-btn" onclick="pressNum('6')">6</button>
+          <button class="num-btn" onclick="pressNum('7')">7</button>
+          <button class="num-btn" onclick="pressNum('8')">8</button>
+          <button class="num-btn" onclick="pressNum('9')">9</button>
+          <button class="num-btn num-zero" onclick="pressNum('0')">0</button>
+          <button class="num-btn num-del" onclick="delNum()">⌫</button>
+        </div>
+
+        <p class="pin-error-msg" id="pinError">✕ &nbsp; salah, coba lagi~</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════
+         PAGE 1 — WELCOME
+    ═══════════════════════ -->
+    <div id="page-welcome" class="page">
+      <div class="card">
+        <div class="photo-frame">
+          <img
+            src="ftkcl.jpg"
+            alt="our photo"
+            onerror="
+              this.src = 'https://via.placeholder.com/100x100/1a1a1a/888?text=♡'
+            "
+          />
+        </div>
+        <h1 class="welcome-title">
+          hii my babyy<br />
+          aries..
+        </h1>
+        <p class="welcome-name">i have something special for you sayang</p>
+        <p class="welcome-emote">⸜(｡˃ ᵕ ˂ )⸝♡</p>
+        <button class="btn-next" onclick="goTo('page-envelope')">
+          Continue ➜
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════
+         PAGE 2 — ENVELOPE
+    ═══════════════════════════ -->
+    <div id="page-envelope" class="page">
+      <div class="card">
+        <img
+          class="envelope-img"
+          src="surat.jpg"
+          alt="surat cinta"
+          onerror="
+            this.outerHTML =
+              '<div style=\'font-size:4rem;margin:0 auto 1.6rem;display:block;text-align:center\'>💌</div>'
+          "
+        />
+        <p class="env-question">
+          Do you want to open it?<br />
+          <span style="font-size: 0.82rem; color: var(--muted)">(˶ᵔ ᵕ ᵔ˶)</span>
+        </p>
+        <div class="btn-row" style="margin-top: 1.4rem">
+          <button class="btn-yes" onclick="goTo('page-letter')">
+            Open it 💌
+          </button>
+          <button class="btn-no" onclick="showNoPopup()">No :(</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- no popup -->
+    <div class="no-popup" id="noPopup" onclick="hideNoPopup(event)">
+      <div class="no-popup-inner">
+        <div class="emoji-big">🦇</div>
+        <p>please choose yes baby!!<br />(╥﹏╥)</p>
+        <button class="btn-again" onclick="hideNoPopup()">Try Again ♡</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════
+         PAGE 3 — LETTER
+    ═══════════════════ -->
+    <div id="page-letter" class="page">
+      <div class="letter-card">
+        <p class="letter-top">A message (˶>⩊<˶)</p>
+        <h2 class="letter-title">haloo babyy</h2>
+        <p class="letter-subtitle">(˶ᵔ ᵕ ᵔ˶) ‹𝟹</p>
+        <hr class="letter-divider" />
+        <div class="letter-body">
+          <p>Happy Birthday Sayanggkuu 🤍</p>
+          <p>
+            Selamat ulang tahun, Sayang. Hari ini adalah hari favoritku karena
+            ini adalah hari kelahiranmu. Terima kasih sudah hadir di dunia ini
+            dan membawa begitu banyak kebahagiaan serta kehangatan ke dalam
+            hidupku.
+          </p>
+
+          <p>
+            Bersamamu, setiap hari rasanya jadi jauh lebih indah. Kamu bukan
+            cuma pasangan buatku, tapi juga tempat ternyaman di mana aku bisa
+            selalu menjadi diriku sendiri apa adanya.
+          </p>
+          <p>
+            Di usiamu yang baru ini, aku berdoa semoga kamu selalu sehat,
+            bahagia, dan semua impianmu bisa segera terwujud. Aku berharap bisa
+            terus melihat senyuman indahmu setiap hari.
+          </p>
+          <p>
+            Terakhir, ingat ya kalau aku akan selalu ada di sini untuk
+            mendukungmu dalam keadaan apa pun. Selamat bertambah usia, Sayangku.
+            Mari kita buat lebih banyak cerita indah sama-sama.
+          </p>
+          <p>i love you so much baby 🤍</p>
+        </div>
+        <div style="text-align: center">
+          <button
+            class="btn-next"
+            style="margin-top: 1.8rem"
+            onclick="goTo('page-slides')"
+          >
+            See more ➜
+          </button>
+        </div>
+        <div style="text-align: center"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════
+         PAGE 4 — SLIDESHOW
+    ═══════════════════════ -->
+    <div id="page-slides" class="page">
+      <div class="slides-card">
+        <p class="slides-label">memories</p>
+        <h2 class="slides-title">our little moments</h2>
+
+        <div class="slide-photo-wrap">
+          <img
+            class="slide-img active"
+            id="slide-0"
+            src="foto1.jpg"
+            alt="foto 1"
+            onerror="
+              this.style.filter = 'none';
+              this.src =
+                'https://via.placeholder.com/400x300/141414/444?text=foto+1';
+            "
+          />
+          <img
+            class="slide-img"
+            id="slide-1"
+            src="foto2.jpg"
+            alt="foto 2"
+            onerror="
+              this.style.filter = 'none';
+              this.src =
+                'https://via.placeholder.com/400x300/141414/444?text=foto+2';
+            "
+          />
+          <img
+            class="slide-img"
+            id="slide-2"
+            src="foto3.jpg"
+            alt="foto 3"
+            onerror="
+              this.style.filter = 'none';
+              this.src =
+                'https://via.placeholder.com/400x300/141414/444?text=foto+3';
+            "
+          />
+          <img
+            class="slide-img"
+            id="slide-3"
+            src="foto4.jpg"
+            alt="foto 4"
+            onerror="
+              this.style.filter = 'none';
+              this.src =
+                'https://via.placeholder.com/400x300/141414/444?text=foto+4';
+            "
+          />
+          <img
+            class="slide-img"
+            id="slide-4"
+            src="foto5.jpg"
+            alt="foto 5"
+            onerror="
+              this.style.filter = 'none';
+              this.src =
+                'https://via.placeholder.com/400x300/141414/444?text=foto+5';
+            "
+          />
+        </div>
+
+        <p class="slide-counter"><span id="slideNum">1</span> / 5</p>
+
+        <div class="slide-dots">
+          <div class="slide-dot active" onclick="goSlide(0)"></div>
+          <div class="slide-dot" onclick="goSlide(1)"></div>
+          <div class="slide-dot" onclick="goSlide(2)"></div>
+          <div class="slide-dot" onclick="goSlide(3)"></div>
+          <div class="slide-dot" onclick="goSlide(4)"></div>
+        </div>
+
+        <div class="slide-nav">
+          <button
+            class="slide-btn"
+            id="btnPrev"
+            onclick="changeSlide(-1)"
+            disabled
+          >
+            ‹
+          </button>
+          <button class="slide-btn" id="btnNext" onclick="changeSlide(1)">
+            ›
+          </button>
+        </div>
+
+        <div style="text-align: center">
+          <button class="btn-end" onclick="restart()">
+            ↺ &nbsp; Start Over
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const CORRECT = "250305";
+      let current = "";
+      let currentSlide = 0;
+      const totalSlides = 5;
+
+      function startJourney() {
+        const music = document.getElementById("bgMusic");
+        music.volume = 0.45;
+        music.play().catch(() => {});
+        goTo("page-pin");
+      }
+
+      function updateDots(error) {
+        for (let i = 0; i < 6; i++) {
+          const d = document.getElementById("d" + i);
+          d.className = "pin-dot";
+          if (error) d.classList.add("error");
+          else if (i < current.length) d.classList.add("filled");
+        }
+      }
+      function pressNum(n) {
+        if (current.length >= 6) return;
+        current += n;
+        updateDots(false);
+        if (current.length === 6) checkPin();
+      }
+      function delNum() {
+        current = current.slice(0, -1);
+        updateDots(false);
+        document.getElementById("pinError").classList.remove("show");
+      }
+      function checkPin() {
+        if (current === CORRECT) {
+          setTimeout(() => goTo("page-welcome"), 300);
+        } else {
+          updateDots(true);
+          document.getElementById("pinError").classList.add("show");
+          setTimeout(() => {
+            current = "";
+            updateDots(false);
+            document.getElementById("pinError").classList.remove("show");
+          }, 1200);
+        }
+      }
+
+      function goTo(id) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        const t = document.getElementById(id);
+        t.classList.add("active");
+        t.scrollTop = 0;
+        window.scrollTo(0, 0);
+      }
+
+      function showNoPopup() {
+        document.getElementById("noPopup").classList.add("show");
+      }
+      function hideNoPopup(e) {
+        if (
+          !e ||
+          e.target === document.getElementById("noPopup") ||
+          e.currentTarget === document.querySelector(".btn-again")
+        ) {
+          document.getElementById("noPopup").classList.remove("show");
+        }
+      }
+      document
+        .querySelector(".btn-again")
+        .addEventListener("click", hideNoPopup);
+
+      function goSlide(n) {
+        document.querySelectorAll(".slide-img").forEach((img, i) => {
+          img.classList.toggle("active", i === n);
+        });
+        document.querySelectorAll(".slide-dot").forEach((dot, i) => {
+          dot.classList.toggle("active", i === n);
+        });
+        currentSlide = n;
+        document.getElementById("slideNum").textContent = n + 1;
+        document.getElementById("btnPrev").disabled = n === 0;
+        document.getElementById("btnNext").disabled = n === totalSlides - 1;
+      }
+      function changeSlide(dir) {
+        goSlide(currentSlide + dir);
+      }
+
+      function restart() {
+        current = "";
+        updateDots(false);
+        document.getElementById("pinError").classList.remove("show");
+        currentSlide = 0;
+        goSlide(0);
+        goTo("page-intro");
+      }
+    </script>
+  </body>
+</html>
